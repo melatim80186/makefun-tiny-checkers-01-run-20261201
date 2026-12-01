@@ -10,7 +10,7 @@ def N(i,d):
  r=i>>2;j=i+(3,4,-5,-4)[d]+(r&1)
  return j if 0<=j<32 and(j>>2)==r+1-2*(d>1)else-1
 def SN(i):return"acegbdfh"[i%8]+str(i//4+1)
-CM=0x6a000
+CM=0x66000
 T={};H={};KL=[[0,0]for _ in range(128)]
 ND=0;BG=0
 class X(Exception):pass
@@ -134,9 +134,12 @@ def R(pos,legal):
  best=mv[0];ND=0
  for d in range(1,13):
   try:
-   bs=-99999;bb=None
-   for x in mv:
-    sc=-S(*A(m,k,e,f,u,x),d-1,-9999,9999,1)
+   bs=-9999;bb=None
+   for ii,x in enumerate(mv):
+    if ii==0:sc=-S(*A(m,k,e,f,u,x),d-1,-9999,9999,1)
+    else:
+     sc=-S(*A(m,k,e,f,u,x),d-1,-bs-1,-bs,1)
+     if sc>bs:sc=-S(*A(m,k,e,f,u,x),d-1,-9999,9999,1)
     if sc>bs:bs=sc;bb=x
    best=bb;mv.sort(key=lambda x:x!=best)
   except X:break
