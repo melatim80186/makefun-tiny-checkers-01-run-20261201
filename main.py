@@ -42,7 +42,7 @@ def G(m,k,e,f,u,c):
    if j>=0 and not((m|k|e|f)>>j)&1:out.append(((i,j),0))
  return out
 def C(m,k,e,f,u):
- z=0;o=m|k|e|f;b=m|k
+ z=0;y=0;o=m|k|e|f;b=m|k
  while b:
   i=b.bit_length()-1;b^=1<<i
   for d in D(i,k,u):
@@ -51,8 +51,8 @@ def C(m,k,e,f,u):
     if not(o>>j)&1:z+=1
     elif((e|f)>>j)&1:
      l=N(j,d)
-     if l>=0 and not(o>>l)&1:z+=1
- return z
+     if l>=0 and not(o>>l)&1:y+=1
+ return y if y else z
 def V(m,k,e,f,u):
  s=100*(n(m)-n(e))+300*(n(k)-n(f))+4
  for mn,kg,up,sg in((m,k,u,1),(e,f,1-u,-1)):
@@ -130,7 +130,7 @@ def R(pos,legal):
  mv=[x for x in G(m,k,e,f,u,0)if"".join(map(SN,x[0]))in legal]
  if not mv:return legal.pop()
  global BG,ND
- BG=6000+900*(n(m)+n(k))
+ BG=6000+900*(n(m)+n(k)+n(e)+n(f))
  best=mv[0];ND=0
  for d in range(1,13):
   try:
