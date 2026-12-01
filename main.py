@@ -4,61 +4,61 @@ import urllib.request as U
 E=os.environ.get("MAKEFUN_ENV_URL")or sys.exit("no env")
 def P(p,b):
  try:
-  with U.urlopen(U.Request(E+p,data=dumps(b).encode(),headers={"content-type":"application/json"}))as s:return loads(s.read())
+  with U.urlopen(U.Request(E+p,dumps(b).encode(),{"content-type":"application/json"}))as s:return loads(s.read())
  except:sys.exit(9)
 def N(i,d):
  r=i>>2;j=i+(3,4,-5,-4)[d]+(r&1)
  return j if 0<=j<32 and(j>>2)==r+1-2*(d>1)else-1
 def SN(i):return"acegbdfh"[i%8]+str(i//4+1)
 CM=0x66000
-T={};H={};KL=[[0,0]for _ in range(128)]
+n=lambda x:x.bit_count()
+T={};H={};KL=[[0,0]for _ in range(99)]
 ND=0;BG=0
 class X(Exception):pass
+def D(i,k,u):return(0,1,2,3)if(k>>i)&1 else(2-2*u,3-2*u)
 def G(m,k,e,f,u,c):
  out=[]
  def J(i,mm,kk,ee,ff,path,cap):
-  K=(kk>>i)&1;ds=(0,1,2,3)if K else(2-2*u,3-2*u);fn=0
+  ds=D(i,kk,u);fn=0
   for d in ds:
    j=N(i,d)
    if j>=0 and((ee|ff)>>j)&1:
     l=N(j,d)
     if l>=0 and not((mm|kk|ee|ff)>>l)&1:
      fn=1;ne=ee&~(1<<j);nf=ff&~(1<<j)
-     if K:J(l,mm,kk^(1<<i)|(1<<l),ne,nf,path+(l,),cap|(1<<j))
+     if(kk>>i)&1:J(l,mm,kk^(1<<i)|(1<<l),ne,nf,path+(l,),cap|(1<<j))
      elif l>>2==7*u:out.append((path+(l,),cap|(1<<j)))
      else:J(l,mm^(1<<i)|(1<<l),kk,ne,nf,path+(l,),cap|(1<<j))
   if not fn and len(path)>1:out.append((path,cap))
  b=m|k
  while b:
-  i=(b&-b).bit_length()-1;b&=b-1;J(i,m,k,e,f,(i,),0)
+  i=b.bit_length()-1;b^=1<<i;J(i,m,k,e,f,(i,),0)
  if out or c:return out
  b=m|k
  while b:
-  i=(b&-b).bit_length()-1;b&=b-1
-  K=(k>>i)&1;ds=(0,1,2,3)if K else(2-2*u,3-2*u)
-  for d in ds:
+  i=b.bit_length()-1;b^=1<<i
+  for d in D(i,k,u):
    j=N(i,d)
    if j>=0 and not((m|k|e|f)>>j)&1:out.append(((i,j),0))
  return out
 def C(m,k,e,f,u):
- n=0;o=m|k|e|f;b=m|k
+ z=0;o=m|k|e|f;b=m|k
  while b:
-  i=(b&-b).bit_length()-1;b&=b-1
-  K=(k>>i)&1;ds=(0,1,2,3)if K else(2-2*u,3-2*u)
-  for d in ds:
+  i=b.bit_length()-1;b^=1<<i
+  for d in D(i,k,u):
    j=N(i,d)
    if j>=0:
-    if not(o>>j)&1:n+=1
+    if not(o>>j)&1:z+=1
     elif((e|f)>>j)&1:
      l=N(j,d)
-     if l>=0 and not(o>>l)&1:n+=1
- return n
+     if l>=0 and not(o>>l)&1:z+=1
+ return z
 def V(m,k,e,f,u):
- s=100*(m.bit_count()-e.bit_count())+300*(k.bit_count()-f.bit_count())+4
+ s=100*(n(m)-n(e))+300*(n(k)-n(f))+4
  for mn,kg,up,sg in((m,k,u,1),(e,f,1-u,-1)):
   b=mn|kg
   while b:
-   i=(b&-b).bit_length()-1;b&=b-1;r=i>>2
+   i=b.bit_length()-1;b^=1<<i;r=i>>2
    if(mn>>i)&1:s+=sg*(6*(r if up else 7-r)+3*(r==7*(1-up)))
    if(CM>>i)&1:s+=sg*4
  s+=3*(C(m,k,e,f,u)-C(e,f,m,k,1-u))
@@ -98,7 +98,7 @@ def S(m,k,e,f,u,d,a,b,p):
  if not mv:return-9999+p
  ol=[]
  for x in mv:
-  q,c=x;v=1000000 if bm and x==bm else 16*(100*(c&e).bit_count()+300*(c&f).bit_count())
+  q,c=x;v=1000000 if bm and x==bm else 16*(100*n(c&e)+300*n(c&f))
   if not v:
    mk=(q[0]<<5)|q[-1];v=9000 if mk==KL[p][0]else 8000 if mk==KL[p][1]else H.get(mk,0)
   ol.append((-v,x))
@@ -130,16 +130,17 @@ def R(pos,legal):
  mv=[x for x in G(m,k,e,f,u,0)if"".join(map(SN,x[0]))in legal]
  if not mv:return legal.pop()
  global BG,ND
- BG=6000+900*(m.bit_count()+k.bit_count())
+ BG=6000+900*(n(m)+n(k))
  best=mv[0];ND=0
  for d in range(1,13):
   try:
    bs=-9999;bb=None
    for ii,x in enumerate(mv):
-    if ii==0:sc=-S(*A(m,k,e,f,u,x),d-1,-9999,9999,1)
+    Z=lambda a,b:-S(*A(m,k,e,f,u,x),d-1,a,b,1)
+    if ii==0:sc=Z(-9999,9999)
     else:
-     sc=-S(*A(m,k,e,f,u,x),d-1,-bs-1,-bs,1)
-     if sc>bs:sc=-S(*A(m,k,e,f,u,x),d-1,-9999,9999,1)
+     sc=Z(-bs-1,-bs)
+     if sc>bs:sc=Z(-9999,9999)
     if sc>bs:bs=sc;bb=x
    best=bb;mv.sort(key=lambda x:x!=best)
   except X:break
